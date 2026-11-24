@@ -1,12 +1,89 @@
 name: ci
+
+# Smoke CI only: the repository self-check plus an import smoke.
+# Demos and benchmarks are intentionally not run here -- they are slow, two of
+# them write charts into the checkout, and one needs a UTF-8 console.
+
 on: [push, pull_request]
+
+permissions:
+  contents: read
+
 jobs:
-  verify:
+  smoke:
+    name: verify + import smoke
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+
       - uses: actions/setup-python@v5
         with:
           python-version: "3.13"
-      - name: Repository self-check
+
+      - name: Install the only third-party runtime dependency
+        run: python -m pip install --disable-pip-version-check numpy
+
+      - name: Repository self-check (hashes, compile, README links)
         run: python verify.py
+
+      - name: Import smoke
+        run: |
+          python - <<'PY'
+          import importlib
+          import sys
+
+          # Must import in a clean checkout: standard library plus numpy only.
+          REQUIRED = [
+              "weave_render",
+              "weave_rt_render",
+              "benchmarks.weave_gpgpu_benchmark",
+              "benchmarks.watt_llm",
+              "benchmarks.run_qcviz",
+          ]
+
+          # Need sibling packages that were not extracted into this repository.
+          # An ImportError here is the documented state (docs/REVIEW.md F1);
+          # anything else -- syntax error, broken internal import, work done at
+          # import time -- is a failure.
+          EXTERNAL = {
+              "weave_visual_reason": "word2wave / wave_train / crane_v3",
+              "weave_fusion_render": "weave_visual_reason",
+              "weave_render_pipeline_v2": "weave_fusion_render",
+              "weave_render_benchmark": "weave_fusion_render / pcu_wavefield_accel",
+              "weave_gaming_perf": "weave_multidomain_crane",
+              "benchmarks.waveflow": "torch / neurocognitive",
+          }
+
+          # weave_fusion_charts is deliberately not imported: it writes
+          # charts/*.png into the checkout at import time (docs/REVIEW.md F3).
+
+          failed = []
+          for name in REQUIRED:
+              try:
+                  importlib.import_module(name)
+              except Exception as exc:
+                  failed.append(name)
+                  print(f"FAIL  {name}: {type(exc).__name__}: {exc}")
+              else:
+                  print(f"ok    {name}")
+
+          skipped = []
+          for name, why in EXTERNAL.items():
+              try:
+                  importlib.import_module(name)
+              except ImportError as exc:
+                  skipped.append(name)
+                  print(f"skip  {name} (needs {why}: {exc})")
+              except Exception as exc:
+                  failed.append(name)
+                  print(f"FAIL  {name}: {type(exc).__name__}: {exc}")
+              else:
+                  print(f"note  {name} imported (a sibling package is now present)")
+
+          print(f"\n{len(REQUIRED) - len(failed)} required imports, "
+                f"{len(skipped)} skipped as documented")
+          if failed:
+              print("import smoke FAILED")
+              sys.exit(1)
+          print("PASS import-smoke")
+          PY
