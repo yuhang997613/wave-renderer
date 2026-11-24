@@ -114,8 +114,7 @@ self-checking demo that prints `[PASS]` and exits 0 (or raises).
   (`WPOOL`, `WMIX`, `WATT`, `WOP.WCONV`).
 - **Docs/comments are bilingual:** console tables and comments use Chinese
   headings (`格式`, `分辨率`, `模式`) mixed with English identifiers. Any tooling
-  that captures stdout must tolerate UTF-8 (F2 in
-  [REVIEW.md](REVIEW.md)).
+  that captures stdout must tolerate UTF-8 (F20 in [REVIEW.md](REVIEW.md)).
 - **Reports:** `list[dict]` + `format_*(…) -> str`; no schema, no versioning.
 
 ## 6. What this pass changed
@@ -126,7 +125,7 @@ Only documentation, the Makefile and CI — no Python source, no manifest:
 |---|---|
 | `README.md` | rewritten: what/why, pipeline diagrams, verified quick start with exit codes, measured results, applications, limitations, provenance |
 | `docs/ARCHITECTURE.md` | was a 3-line placeholder → module layers, `psi` contract, pass registry, integrators, buffers, threading, extension points, CI |
-| `docs/REVIEW.md` | new: 19 findings, evidence ledger, dependency survey, test-coverage reality, recommendations |
+| `docs/REVIEW.md` | new: 20 findings, evidence ledger, dependency survey, test-coverage reality, recommendations |
 | `docs/LAYOUT.md` | new: this inventory |
 | `Makefile` | `verify` only → `help`, `verify`, `smoke`, `demo`, `bench`, `clean` |
 | `.github/workflows/ci.yml` | verify only → verify + import smoke (no demos, no network beyond numpy) |

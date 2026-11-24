@@ -10,9 +10,11 @@ validated benchmark.
   WeaveSummer `a68ec4a0ce57ee1e455592095faafa563aa9da41`).
 - **Environment:** Windows, CPython 3.13.5 (Anaconda, 64-bit), numpy 2.1.3,
   matplotlib 3.10.0, no GPU, cp936 console unless noted.
-- **Method:** read every module; ran `verify.py`, an import smoke over all 12
-  Python files, two demos, two benchmarks, and two 160×90 renders written to
-  `%TEMP%`; probed specific suspected defects with small out-of-tree scripts.
+- **Method:** read every module; ran `verify.py`, an import smoke over the 12
+  stack modules (8 root `weave_*` + 4 benchmarks; `fix_watt.py` was skipped because
+  it executes file I/O at import), two demos, two benchmarks, and two 160×90
+  renders written to `%TEMP%`; probed specific suspected defects with small
+  out-of-tree scripts.
 - **Scope limit:** per the task's hard rules, **no source file was modified**.
   Everything below is report-only; the only changes in this pass are
   `README.md`, `docs/*.md`, `Makefile` and `.github/workflows/ci.yml`.
@@ -42,11 +44,11 @@ Every row was produced in this session; exit codes are the process exit status.
 | E15 | `PYTHONIOENCODING=utf-8 python benchmarks/watt_llm.py` | 0 | self-test 7/7 PASS + benchmark, 0.87 s |
 | E16 | 160×90 Whitted render to `%TEMP%` (out-of-tree driver) | 0 | 577 ms, 30,403 rays, 19,990 hits, PNG 3,688 B — real image: three shaded spheres on a plane |
 | E17 | 160×90 wave-field render to `%TEMP%` (checker, passes + post) | 0 | 11 ms, 13 QIS ops, PNG 2,283 B — 16 px checker |
-| E18 | probe: `quality_score()` for 9 AA modes | 0 | `ssaa_4x → 15`, `msaa_4x → 15`, `ssaa_2x → 10` (see F6) |
+| E18 | probe: `quality_score()` for 9 AA modes | 0 | `ssaa_4x → 15`, `msaa_4x → 15`, `ssaa_2x → 10` (see F5) |
 | E19 | probe: 4× `render_timed()` | 0 | `qis_ops` = 6, 12, 18, 24 (see F7) |
-| E20 | probe: `set_lod('medium')` then `_decode(None,'curve')` | 0 | `render_scale=0.5`, `psi_len=2304` = `W·H` (see F12) |
+| E20 | probe: `set_lod('medium')` then `_decode(None,'curve')` | 0 | `render_scale=0.5`, `psi_len=2304` = `W·H` (see F8) |
 | E21 | probe: `_decode(_generate_psi('gradient'))` | 0 | `min=0.0 max=0.496875` — never reaches 1.0 (see F4) |
-| E22 | probe: wave field through `execute_all_passes` | 0 | `max=0.0`, all pixels zero after the `post_fx` pass (see F5) |
+| E22 | probe: wave field through `execute_all_passes` | 0 | `max=0.0`, all pixels zero after the `post_fx` pass (see F2) |
 | E23 | probe: provenance hash agreement | 0 | 8/16 export hashes ≠ source hashes (see F15) |
 | E24 | `python -c "import weave_render; ...; print(r.to_screen())"` | 0 | ASCII preview, 48×12 |
 
@@ -159,8 +161,8 @@ across calls and `RenderStats.qis_ops_count` reports the accumulated total.
 
 *Evidence:* E19 — 6, 12, 18, 24 ops over four calls; E11's AA table shows QIS
 counts climbing 119 → 175 monotonically across nine unrelated renders.
-*Impact:* "QIS ops" comparisons (including F11's ladder) are meaningless when
-more than one render precedes them.
+*Impact:* "QIS ops" comparisons (including the AA table discussed in F11) are
+meaningless when more than one render precedes them.
 *Fix:* reset in every entry point, or count per-call ops locally.
 
 ### F8 · Medium · LOD does not resize the 2D field
@@ -185,8 +187,8 @@ or document that LOD only affects the cost model.
 "FPS by format" table therefore measures `[0.5] * pixels` allocation plus op
 emission, not decoding.
 
-*Evidence:* E11 — nine formats differ only by op count (5–7 ops) at
-121–132 FPS; `jpeg`/`png`/`h264` are indistinguishable from `screen`/`psi`.
+*Evidence:* E11 — nine formats differ only by op count (3–7 ops) at 112–132 FPS;
+`jpeg`/`png`/`h264` are indistinguishable from `screen`/`psi`.
 *Impact:* the format benchmark is unfalsifiable: a broken decoder still scores.
 *Fix:* fail loudly, synthesise minimal real inputs (a 1×1 PNG/JPEG byte string),
 and label the table "op-stream cost", not "decode".
@@ -194,8 +196,8 @@ and label the table "op-stream cost", not "decode".
 ### F10 · Medium · No image output path
 
 Pixels live in `list[float]`, `np.ndarray` or a QIS string; `to_screen()` is an
-80×40 ASCII preview. The only PNG writers are matplotlib chart scripts and they
-are blocked by F1.
+80×40 ASCII preview. The only PNG writers are matplotlib chart scripts: one is a
+side-effecting script (F3) and the other needs an absent sibling package (F1).
 
 *Evidence:* E16/E17 required an out-of-tree driver with a hand-written `zlib`
 PNG encoder to prove the engines produce real pixels.
@@ -306,6 +308,21 @@ model`), and `weave_gaming_perf.py` is a roofline sheet. Numbers such as
 *Fix:* keep the in-output disclaimer (it exists) and never surface the numbers
 without it; README now labels them explicitly.
 
+### F20 · Medium · `benchmarks/watt_llm.py` exits 1 on a non-UTF-8 console
+
+With no arguments the script runs `self_test()` and then `benchmark_watt_llm()`,
+which prints `d²` (U+00B2) inside its comparison table. On a Windows cp936
+console `print` raises `UnicodeEncodeError` and the process dies after the
+self-test has already passed.
+
+*Evidence:* E14 (`... encode character '\xb2' ...` at `watt_llm.py:399`, exit 1)
+versus E15 (identical command with `PYTHONIOENCODING=utf-8`, exit 0).
+*Impact:* the "self-test passes, then the script fails" output pattern is
+confusing; on a Chinese/Japanese Windows install the documented default command
+looks broken.
+*Fix:* replace `²` with `^2`, or `sys.stdout.reconfigure(encoding='utf-8')` at
+the top of `__main__`.
+
 ## 3. Dependency survey
 
 | Symbol imported | Package/module | In repo? | Needed by |
@@ -344,7 +361,7 @@ without it; README now labels them explicitly.
 | Claim | Register |
 |---|---|
 | `verify.py` exits 0 and checks three things | **observed** (E1) |
-| 4 modules import; 6 fail with `ModuleNotFoundError` | **observed** (E2–E8) |
+| 5 required modules import; 6 fail with `ModuleNotFoundError`; `weave_fusion_charts` imports but writes files | **observed** (E2–E10) |
 | Both engines produce non-trivial images | **observed** (E16, E17) |
 | `render_with_passes` can return an all-black field | **observed** (E22) |
 | AA score is order-dependent | **observed** (E18) |
@@ -368,7 +385,8 @@ without it; README now labels them explicitly.
 5. **Add the import smoke to CI** (F17 — done here) and a tiny pytest suite (§4).
 6. **Add an image writer** (F10) so output can be inspected and diffed.
 7. **Make report generation honest**: reset `qis_ops` (F7), fix LOD sizing (F8),
-   stop swallowing format errors (F9), repeat measurements (F11).
+   stop swallowing format errors (F9), repeat measurements (F11), and make the
+   console output encoding-proof (F20).
 8. **Move side-effecting scripts behind `main()` + `--out`** (F3, F14) and delete
    `fix_watt.py` (F16).
 9. **Annotate provenance deltas** (F15) so the manifest is auditable.

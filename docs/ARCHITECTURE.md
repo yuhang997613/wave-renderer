@@ -37,7 +37,7 @@ reuse an RT frame as an input field.
 
   demos/benches     weave_render.py      weave_rt_render.py      weave_fusion_charts.py
   (not importable)  weave_render_benchmark.py  weave_gaming_perf.py
-                    weave_render_pipeline_v2.py  benchmark/…
+                    weave_render_pipeline_v2.py  benchmarks/*
 
   ── dependency direction (imports point down) ───────────────────────────────
 
@@ -55,10 +55,13 @@ reuse an RT frame as an input field.
 ```
 
 Layer 1 and layer 2 are the only layers that import and run in this checkout.
-Layers 3–4 are present as source but raise `ModuleNotFoundError` on import
-because their sibling packages were not extracted; the failure point is a
-top-level `from … import …` and therefore any import of layer 3 fails, including
-`weave_fusion_charts`' sibling `weave_fusion_render`.
+Layers 3–4 are present as source but raise `ModuleNotFoundError` on import: the
+first failure is `from word2wave import Word2Wave` at the top of
+`weave_visual_reason.py`, which `weave_fusion_render.py` imports in turn, which
+`weave_render_pipeline_v2.py` and `weave_render_benchmark.py` import in turn.
+`weave_fusion_charts.py` is separate: it imports only matplotlib/numpy, but it
+executes its figure-building code at import time, so "importing" it produces PNG
+files instead of a module.
 
 ## 3. Execution model (2D path)
 
@@ -304,8 +307,9 @@ prose, not in emitted ops.
    `.qsl`, …) are hashed as-is.
 2. **python-compile** — every `*.py` under the root is `py_compile`d into a
    temporary directory (`--skip-python` disables). `verify.py` itself is skipped.
-3. **readme-links** — every `](target)` in `README.md` that is not `http(s)`/
-   `mailto` and not a bare anchor must resolve relative to the repo root.
+3. **readme-links** — every markdown link target in `README.md` that is not
+   `http(s)`/`mailto` and not a bare `#anchor` must resolve relative to the repo
+   root.
 
 CI (`.github/workflows/ci.yml`) runs `python verify.py` and an import smoke over
 the self-contained modules, and tolerates `ImportError` only for the modules that
