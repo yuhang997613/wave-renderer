@@ -1,5 +1,7 @@
 # Wave-Field Software Renderer
 
+[![CI](https://github.com/yuhang997613/wave-renderer/actions/workflows/ci.yml/badge.svg)](https://github.com/yuhang997613/wave-renderer/actions/workflows/ci.yml) [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
+
 A pure-Python **wave-field** rendering stack: a scalar field (`psi`) is decoded,
 smoothed, shaded through named render passes, post-processed and written to a
 swappable frame buffer — plus a CPU ray tracer, a heat/wave fusion tracer and a
