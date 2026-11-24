@@ -1,0 +1,122 @@
+{
+ "repo": "wave-renderer",
+ "source": "WeaveSummer monorepo",
+ "source_commit": "a68ec4a0ce57ee1e455592095faafa563aa9da41",
+ "extracted": "2026-11-25T00:48:12+0800",
+ "file_count": 16,
+ "total_bytes": 312400,
+ "files": [
+  {
+   "path": "fix_watt.py",
+   "source_path": "fix_watt.py",
+   "size": 330,
+   "source_sha256": "6b781fd90e4340815847d0683a1a4f8728da845213bd20f9e095677b1d48627a",
+   "sha256": "4d4e9e67c92887a77db79ce4f7901cfd97ad259561c4ece3031ea0e9235d935e"
+  },
+  {
+   "path": "weave_fusion_charts.py",
+   "source_path": "weave_fusion_charts.py",
+   "size": 10567,
+   "source_sha256": "dbdf25553952e8ee60cbfbe6557cecf0d663e0e93b28cefabb09576de35b7626",
+   "sha256": "dbdf25553952e8ee60cbfbe6557cecf0d663e0e93b28cefabb09576de35b7626"
+  },
+  {
+   "path": "weave_fusion_render.py",
+   "source_path": "weave_fusion_render.py",
+   "size": 37450,
+   "source_sha256": "5a977c4ed85f5a785c5d563dd878697ed8b55e8049c7f5db8f3c114a4d53a528",
+   "sha256": "5a977c4ed85f5a785c5d563dd878697ed8b55e8049c7f5db8f3c114a4d53a528"
+  },
+  {
+   "path": "weave_gaming_perf.py",
+   "source_path": "weave_gaming_perf.py",
+   "size": 24410,
+   "source_sha256": "54ca0fddf5d73b4108d3f7795338cffc7454e00e9843c4e1c3a5623bb57e9a7f",
+   "sha256": "54ca0fddf5d73b4108d3f7795338cffc7454e00e9843c4e1c3a5623bb57e9a7f"
+  },
+  {
+   "path": "weave_render.py",
+   "source_path": "weave_render.py",
+   "size": 40686,
+   "source_sha256": "3c40421d7a8db27955fe3ce50f6808aec518cbf7bc3af064c73d61d36f27cc04",
+   "sha256": "3c40421d7a8db27955fe3ce50f6808aec518cbf7bc3af064c73d61d36f27cc04"
+  },
+  {
+   "path": "weave_render_benchmark.py",
+   "source_path": "weave_render_benchmark.py",
+   "size": 13369,
+   "source_sha256": "5239e2a719615c9215a5380b509c3d4cab13d0862653ab3e26b7fdb9b8c0a75d",
+   "sha256": "5239e2a719615c9215a5380b509c3d4cab13d0862653ab3e26b7fdb9b8c0a75d"
+  },
+  {
+   "path": "weave_render_pipeline_v2.py",
+   "source_path": "weave_render_pipeline_v2.py",
+   "size": 24787,
+   "source_sha256": "26c1746fda7111027a1f6fad09c7db306bb3d5459d66b31c2135f7fac87f548b",
+   "sha256": "26c1746fda7111027a1f6fad09c7db306bb3d5459d66b31c2135f7fac87f548b"
+  },
+  {
+   "path": "weave_rt_render.py",
+   "source_path": "weave_rt_render.py",
+   "size": 57241,
+   "source_sha256": "bf4e30c044872352096e14476af8a01528d2ecb09873e975f7e70511ae171f4f",
+   "sha256": "bf4e30c044872352096e14476af8a01528d2ecb09873e975f7e70511ae171f4f"
+  },
+  {
+   "path": "weave_visual_reason.py",
+   "source_path": "weave_visual_reason.py",
+   "size": 27156,
+   "source_sha256": "93a7865e12973f26354eefc81b2a2faf519e83971767bca87be593b0a2811f8d",
+   "sha256": "93a7865e12973f26354eefc81b2a2faf519e83971767bca87be593b0a2811f8d"
+  },
+  {
+   "path": "qcviz_rs/out/circuit_bell.spec.txt",
+   "source_path": "qcviz_rs/out/circuit_bell.spec.txt",
+   "size": 166,
+   "source_sha256": "288e2d086c7d72fad810e7d0befe5deb675e287ba67506b76aad86c8fd963340",
+   "sha256": "9266246b3957499a00f0fa386426e691011975ff142329a597c91eb3e7d7d6d0"
+  },
+  {
+   "path": "qcviz_rs/out/circuit_wave.spec.txt",
+   "source_path": "qcviz_rs/out/circuit_wave.spec.txt",
+   "size": 308,
+   "source_sha256": "87c9dbe3ac9ce91aa0d42eee9ccd53f34f9e560d322c7c5bafa16b78c43aa9c2",
+   "sha256": "7cbe322e893f84e9615cd3635952f860234879082b31cc826c70651dd3f4d501"
+  },
+  {
+   "path": "qcviz_rs/out/viewer.html",
+   "source_path": "qcviz_rs/out/viewer.html",
+   "size": 2395,
+   "source_sha256": "163f6cd7d1f267b0114f835c3f0fb037dad6e6d9c0a201b987550d22b6bdd048",
+   "sha256": "8b25a9fbc36a58f06ceafcd2f1867e8cabd85b1fe46d040c59731c2d40e3165a"
+  },
+  {
+   "path": "benchmarks/run_qcviz.py",
+   "source_path": "run_qcviz.py",
+   "size": 3901,
+   "source_sha256": "e536ab8930570e845bf695fcfc766bdff777ed67dbb02c08ee9ac6ff4283d93e",
+   "sha256": "17d1ac702ce0e1633458c9d5f26b3eb821a7c18514a71c82abe27e03c116d36d"
+  },
+  {
+   "path": "benchmarks/watt_llm.py",
+   "source_path": "watt_llm.py",
+   "size": 18196,
+   "source_sha256": "9c46f8c8b426f2c3ed8afbe4346ff1c1f7626bd9a68601eab3fd94b4da912c6e",
+   "sha256": "927f7967637b37272b32999a7c36a44bc2c3d9895a567939125cdb094bd29bd1"
+  },
+  {
+   "path": "benchmarks/waveflow.py",
+   "source_path": "waveflow.py",
+   "size": 25810,
+   "source_sha256": "cd869a4c09335a631d64e09ac39ab822b02a7878a0b98bbb460f77c78d8441d4",
+   "sha256": "b55a60909dcad70564cf397ded003656ca7ad3f70dd81270f69c9e19d0dc58f7"
+  },
+  {
+   "path": "benchmarks/weave_gpgpu_benchmark.py",
+   "source_path": "weave_gpgpu_benchmark.py",
+   "size": 25628,
+   "source_sha256": "bcb8f502d6e56cb2217580394d53d97db12614ba66ad5fde89eda8a83ef08922",
+   "sha256": "2537cec623059b3215fc1f976baccc27b86d687a2ce6432d8cf591ea4cd3673d"
+  }
+ ]
+}

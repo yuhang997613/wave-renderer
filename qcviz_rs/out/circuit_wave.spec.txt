@@ -1,0 +1,14 @@
+title Weave OS wave kernel: QQ..TTC BARRIER
+qubits 2
+result rtl_cycles=15
+result rtl_halted=1
+op QQ 0 0 -1 7 wave
+op QFT 0 0 -1 0 wave
+op QWT 0 0 -1 0 wave
+op WATT 0 0 -1 8 wave
+op MSP 0 0 -1 5 wave
+op MRT 0 0 -1 0 wave
+op MAC 0 0 -1 64 wave
+op MMA 0 0 -1 0 wave
+op TTC 0 0 -1 0 wave
+op BARRIER 0 0 -1 0 sys

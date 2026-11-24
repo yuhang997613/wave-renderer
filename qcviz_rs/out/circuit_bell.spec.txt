@@ -1,0 +1,7 @@
+title Bell state: H(q0) CNOT(q0,q1) MEAS
+qubits 2
+result concurrence=1.0000
+result entangled=2
+result mean_coherence=0.999988
+op H 0 0 -1 0 gate
+op CNOT 1 0 0 0 gate
